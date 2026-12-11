@@ -2,7 +2,7 @@
   "name": "gladys-kidde-homesafe",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Kidde HomeSafe connected smoke and CO detectors for Gladys Assistant: alarms, battery, tests.",
   "type": "module",
   "main": "index.js",
   "scripts": {

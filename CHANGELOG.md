@@ -13,5 +13,20 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Kidde HomeSafe integration, created from the Gladys JavaScript template.
+- Kidde HomeSafe cloud client: login with the Kidde app account, session kept in `/data`, automatic re-login when it expires.
+- Kidde detectors as Gladys devices: smoke, CO, CO level, water leak, battery, days before replacement, temperature and indoor air quality (humidity, pressure, CO2, VOC, AQI), with the test, hush and identify switches.
+- Scene triggers: alarm started, alarm cleared, detector fault, detector online/offline, detector tested.
+- Scene actions: test a detector, hush alarms, identify a detector, refresh the detectors.
+- "Kidde detectors" dashboard widget: alarms, low batteries, offline detectors, refresh and hush buttons.
+- "Test the connection" button in the configuration screen.
+- Documentation in English, French, German and Spanish, and the integration cover.
+
+### Changed
+
+- `@gladysassistant/integration-sdk` checked at its latest version (0.16.1).
+
+### Removed
+
+- The example code of the template (demo devices, Open-Meteo weather station).
 
 [Unreleased]: https://github.com/prohand/gladys-kidde-homesafe/commits/main
