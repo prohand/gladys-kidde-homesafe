@@ -4,176 +4,834 @@
   "name": "Kidde HomeSafe",
   "description": {
     "en": "Kidde HomeSafe connected smoke and CO detectors: alarms, battery, tests",
-    "fr": "Intégration Kidde HomeSafe pour Gladys Assistant.",
-    "de": "Kidde HomeSafe-Integration für Gladys Assistant.",
-    "es": "Integración de Kidde HomeSafe para Gladys Assistant."
+    "fr": "Détecteurs de fumée et de CO connectés Kidde HomeSafe : alarmes, piles, tests",
+    "de": "Vernetzte Kidde HomeSafe Rauch- und CO-Melder: Alarme, Batterie, Tests",
+    "es": "Detectores de humo y CO conectados Kidde HomeSafe: alarmas, batería, pruebas"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-kidde-homesafe:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-kidde-homesafe/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
+  "countries": ["US", "CA"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Kidde account",
+        "fr": "Compte Kidde",
+        "de": "Kidde-Konto",
+        "es": "Cuenta Kidde"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Enter the account of the Kidde app (HomeSafe). The detectors are read from the Kidde cloud: add them to the app first. On the first login, Kidde may ask in the app to allow the new connection: accept it.",
+        "fr": "Saisissez le compte de l'application Kidde (HomeSafe). Les détecteurs sont lus depuis le cloud Kidde : ajoutez-les d'abord dans l'application. À la première connexion, Kidde peut demander dans l'application d'autoriser la nouvelle connexion : acceptez-la.",
+        "de": "Geben Sie das Konto der Kidde-App (HomeSafe) ein. Die Melder werden aus der Kidde-Cloud gelesen: Fügen Sie sie zuerst in der App hinzu. Bei der ersten Anmeldung fragt Kidde eventuell in der App, ob die neue Verbindung erlaubt wird: Bestätigen Sie sie.",
+        "es": "Introduzca la cuenta de la aplicación Kidde (HomeSafe). Los detectores se leen desde la nube de Kidde: añádalos primero en la aplicación. En el primer inicio de sesión, Kidde puede pedir en la aplicación que autorice la nueva conexión: acéptela."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.kidde.com/home-safety/en/us/Homesafe-collection/",
+          "label": {
+            "en": "Kidde HomeSafe",
+            "fr": "Kidde HomeSafe",
+            "de": "Kidde HomeSafe",
+            "es": "Kidde HomeSafe"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "E-mail",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "E-mail of your Kidde app account.",
+        "fr": "E-mail de votre compte de l'application Kidde.",
+        "de": "E-Mail Ihres Kontos der Kidde-App.",
+        "es": "Correo de su cuenta de la aplicación Kidde."
+      },
+      "placeholder": {
+        "en": "e.g. me@example.com",
+        "fr": "ex. moi@exemple.fr",
+        "de": "z. B. ich@beispiel.de",
+        "es": "p. ej. yo@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "description": {
+        "en": "Password of your Kidde app account. Kept in Gladys, sent only to Kidde.",
+        "fr": "Mot de passe de votre compte Kidde. Gardé dans Gladys, envoyé seulement à Kidde.",
+        "de": "Passwort Ihres Kidde-Kontos. Bleibt in Gladys, wird nur an Kidde gesendet.",
+        "es": "Contraseña de su cuenta Kidde. Se guarda en Gladys y solo se envía a Kidde."
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the Kidde cloud is read, in seconds (15 s minimum).",
+        "fr": "Fréquence de lecture du cloud Kidde, en secondes (15 s minimum).",
+        "de": "Wie oft die Kidde-Cloud gelesen wird, in Sekunden (mindestens 15 s).",
+        "es": "Frecuencia de lectura de la nube de Kidde, en segundos (mínimo 15 s)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
+      "default": 30,
+      "min": 15,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "description": {
+        "en": "Log in to Kidde with the saved account and count the detectors.",
+        "fr": "Se connecte à Kidde avec le compte enregistré et compte les détecteurs.",
+        "de": "Meldet sich mit dem gespeicherten Konto bei Kidde an und zählt die Melder.",
+        "es": "Inicia sesión en Kidde con la cuenta guardada y cuenta los detectores."
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "alarm_started",
+      "label": {
+        "en": "Kidde alarm started",
+        "fr": "Alarme Kidde déclenchée",
+        "de": "Kidde-Alarm ausgelöst",
+        "es": "Alarma Kidde activada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A detector raised a smoke, CO, water leak or freeze alarm.",
+        "fr": "Un détecteur signale de la fumée, du CO, une fuite d'eau ou un risque de gel.",
+        "de": "Ein Melder meldet Rauch, CO, ein Wasserleck oder Frostgefahr.",
+        "es": "Un detector señala humo, CO, una fuga de agua o riesgo de helada."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Detector",
+            "fr": "Détecteur",
+            "de": "Melder",
+            "es": "Detector"
+          }
         },
         {
-          "key": "target",
+          "key": "alarm",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Alarm type",
+            "fr": "Type d'alarme",
+            "de": "Alarmtyp",
+            "es": "Tipo de alarma"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "smoke",
+              "label": {
+                "en": "Smoke",
+                "fr": "Fumée",
+                "de": "Rauch",
+                "es": "Humo"
+              }
+            },
+            {
+              "value": "co",
+              "label": {
+                "en": "Carbon monoxide",
+                "fr": "Monoxyde de carbone",
+                "de": "Kohlenmonoxid",
+                "es": "Monóxido de carbono"
+              }
+            },
+            {
+              "value": "water",
+              "label": {
+                "en": "Water leak",
+                "fr": "Fuite d'eau",
+                "de": "Wasserleck",
+                "es": "Fuga de agua"
+              }
+            },
+            {
+              "value": "freeze",
+              "label": {
+                "en": "Freeze risk",
+                "fr": "Risque de gel",
+                "de": "Frostgefahr",
+                "es": "Riesgo de helada"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "alarm",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Alarm type",
+            "fr": "Type d'alarme",
+            "de": "Alarmtyp",
+            "es": "Tipo de alarma"
+          }
+        },
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Detector name",
+            "fr": "Nom du détecteur",
+            "de": "Name des Melders",
+            "es": "Nombre del detector"
+          }
+        },
+        {
+          "key": "location",
+          "type": "string",
+          "label": {
+            "en": "Home",
+            "fr": "Logement",
+            "de": "Zuhause",
+            "es": "Hogar"
+          }
+        },
+        {
+          "key": "co_level",
+          "type": "number",
+          "label": {
+            "en": "CO level (ppm)",
+            "fr": "Taux de CO (ppm)",
+            "de": "CO-Wert (ppm)",
+            "es": "Nivel de CO (ppm)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "alarm_cleared",
+      "label": {
+        "en": "Kidde alarm cleared",
+        "fr": "Alarme Kidde terminée",
+        "de": "Kidde-Alarm beendet",
+        "es": "Alarma Kidde finalizada"
+      },
+      "description": {
+        "en": "A detector is no longer in alarm.",
+        "fr": "Un détecteur n'est plus en alarme.",
+        "de": "Ein Melder ist nicht mehr im Alarm.",
+        "es": "Un detector ya no está en alarma."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Detector",
+            "fr": "Détecteur",
+            "de": "Melder",
+            "es": "Detector"
+          }
+        },
+        {
+          "key": "alarm",
+          "type": "multi_select",
+          "label": {
+            "en": "Alarm type",
+            "fr": "Type d'alarme",
+            "de": "Alarmtyp",
+            "es": "Tipo de alarma"
+          },
+          "options": [
+            {
+              "value": "smoke",
+              "label": {
+                "en": "Smoke",
+                "fr": "Fumée",
+                "de": "Rauch",
+                "es": "Humo"
+              }
+            },
+            {
+              "value": "co",
+              "label": {
+                "en": "Carbon monoxide",
+                "fr": "Monoxyde de carbone",
+                "de": "Kohlenmonoxid",
+                "es": "Monóxido de carbono"
+              }
+            },
+            {
+              "value": "water",
+              "label": {
+                "en": "Water leak",
+                "fr": "Fuite d'eau",
+                "de": "Wasserleck",
+                "es": "Fuga de agua"
+              }
+            },
+            {
+              "value": "freeze",
+              "label": {
+                "en": "Freeze risk",
+                "fr": "Risque de gel",
+                "de": "Frostgefahr",
+                "es": "Riesgo de helada"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "alarm",
+          "type": "string",
+          "label": {
+            "en": "Alarm type",
+            "fr": "Type d'alarme",
+            "de": "Alarmtyp",
+            "es": "Tipo de alarma"
+          }
+        },
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Detector name",
+            "fr": "Nom du détecteur",
+            "de": "Name des Melders",
+            "es": "Nombre del detector"
+          }
+        },
+        {
+          "key": "location",
+          "type": "string",
+          "label": {
+            "en": "Home",
+            "fr": "Logement",
+            "de": "Zuhause",
+            "es": "Hogar"
+          }
+        }
+      ]
+    },
+    {
+      "key": "fault_detected",
+      "label": {
+        "en": "Kidde detector fault",
+        "fr": "Défaut d'un détecteur Kidde",
+        "de": "Kidde-Melderstörung",
+        "es": "Fallo de un detector Kidde"
+      },
+      "description": {
+        "en": "A detector reports a low battery, its end of life or a sensor fault.",
+        "fr": "Un détecteur signale une pile faible, sa fin de vie ou un défaut de capteur.",
+        "de": "Ein Melder meldet schwache Batterie, Lebensende oder Sensorfehler.",
+        "es": "Un detector señala batería baja, fin de vida útil o fallo del sensor."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Detector",
+            "fr": "Détecteur",
+            "de": "Melder",
+            "es": "Detector"
+          }
+        },
+        {
+          "key": "fault",
+          "type": "multi_select",
+          "label": {
+            "en": "Fault",
+            "fr": "Défaut",
+            "de": "Störung",
+            "es": "Fallo"
+          },
+          "options": [
+            {
+              "value": "low_battery",
+              "label": {
+                "en": "Low battery",
+                "fr": "Pile faible",
+                "de": "Batterie schwach",
+                "es": "Batería baja"
+              }
+            },
+            {
+              "value": "end_of_life",
+              "label": {
+                "en": "End of life",
+                "fr": "Fin de vie",
+                "de": "Lebensende",
+                "es": "Fin de vida útil"
+              }
+            },
+            {
+              "value": "sensor_fault",
+              "label": {
+                "en": "Sensor fault",
+                "fr": "Défaut de capteur",
+                "de": "Sensorfehler",
+                "es": "Fallo del sensor"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "fault",
+          "type": "string",
+          "label": {
+            "en": "Fault",
+            "fr": "Défaut",
+            "de": "Störung",
+            "es": "Fallo"
+          }
+        },
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Detector name",
+            "fr": "Nom du détecteur",
+            "de": "Name des Melders",
+            "es": "Nombre del detector"
+          }
+        },
+        {
+          "key": "location",
+          "type": "string",
+          "label": {
+            "en": "Home",
+            "fr": "Logement",
+            "de": "Zuhause",
+            "es": "Hogar"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_changed",
+      "label": {
+        "en": "Kidde detector online/offline",
+        "fr": "Détecteur Kidde en/hors ligne",
+        "de": "Kidde-Melder online/offline",
+        "es": "Detector Kidde en línea/sin conexión"
+      },
+      "description": {
+        "en": "The Kidde cloud lost or found again the contact with a detector.",
+        "fr": "Le cloud Kidde a perdu ou retrouvé le contact avec un détecteur.",
+        "de": "Die Kidde-Cloud hat den Kontakt zu einem Melder verloren oder wiedergefunden.",
+        "es": "La nube de Kidde perdió o recuperó el contacto con un detector."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Detector",
+            "fr": "Détecteur",
+            "de": "Melder",
+            "es": "Detector"
+          }
+        },
+        {
+          "key": "status",
+          "type": "select",
+          "label": {
+            "en": "Status",
+            "fr": "État",
+            "de": "Status",
+            "es": "Estado"
+          },
+          "options": [
+            {
+              "value": "offline",
+              "label": {
+                "en": "Offline",
+                "fr": "Hors ligne",
+                "de": "Offline",
+                "es": "Sin conexión"
+              }
+            },
+            {
+              "value": "online",
+              "label": {
+                "en": "Online",
+                "fr": "En ligne",
+                "de": "Online",
+                "es": "En línea"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "status",
+          "type": "string",
+          "label": {
+            "en": "Status",
+            "fr": "État",
+            "de": "Status",
+            "es": "Estado"
+          }
+        },
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Detector name",
+            "fr": "Nom du détecteur",
+            "de": "Name des Melders",
+            "es": "Nombre del detector"
+          }
+        },
+        {
+          "key": "location",
+          "type": "string",
+          "label": {
+            "en": "Home",
+            "fr": "Logement",
+            "de": "Zuhause",
+            "es": "Hogar"
+          }
+        }
+      ]
+    },
+    {
+      "key": "test_completed",
+      "label": {
+        "en": "Kidde detector tested",
+        "fr": "Détecteur Kidde testé",
+        "de": "Kidde-Melder getestet",
+        "es": "Detector Kidde probado"
+      },
+      "description": {
+        "en": "A detector ran a self-test (from the button or from the app).",
+        "fr": "Un détecteur a fait un autotest (par son bouton ou l'application).",
+        "de": "Ein Melder hat einen Selbsttest ausgeführt (Taste oder App).",
+        "es": "Un detector realizó una autoprueba (botón o aplicación)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Detector",
+            "fr": "Détecteur",
+            "de": "Melder",
+            "es": "Detector"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "test_time",
+          "type": "string",
+          "label": {
+            "en": "Test time",
+            "fr": "Heure du test",
+            "de": "Testzeit",
+            "es": "Hora de la prueba"
+          }
+        },
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Detector name",
+            "fr": "Nom du détecteur",
+            "de": "Name des Melders",
+            "es": "Nombre del detector"
+          }
+        },
+        {
+          "key": "location",
+          "type": "string",
+          "label": {
+            "en": "Home",
+            "fr": "Logement",
+            "de": "Zuhause",
+            "es": "Hogar"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "test_detector",
+      "label": {
+        "en": "Test a Kidde detector",
+        "fr": "Tester un détecteur Kidde",
+        "de": "Kidde-Melder testen",
+        "es": "Probar un detector Kidde"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Start the self-test of a smoke detector: its siren sounds briefly.",
+        "fr": "Lance l'autotest d'un détecteur de fumée : sa sirène sonne brièvement.",
+        "de": "Startet den Selbsttest eines Rauchmelders: Die Sirene ertönt kurz.",
+        "es": "Inicia la autoprueba de un detector de humo: su sirena suena brevemente."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Detector",
+            "fr": "Détecteur",
+            "de": "Melder",
+            "es": "Detector"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "sent",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Test sent",
+            "fr": "Test envoyé",
+            "de": "Test gesendet",
+            "es": "Prueba enviada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "hush_alarm",
+      "label": {
+        "en": "Hush Kidde alarms",
+        "fr": "Faire taire les alarmes Kidde",
+        "de": "Kidde-Alarme stummschalten",
+        "es": "Silenciar alarmas Kidde"
+      },
+      "description": {
+        "en": "Hush one detector, or every detector sounding a smoke alarm when none is chosen.",
+        "fr": "Fait taire un détecteur, ou tous ceux en alarme fumée si aucun n'est choisi.",
+        "de": "Schaltet einen Melder stumm, oder alle mit Rauchalarm, wenn keiner gewählt ist.",
+        "es": "Silencia un detector, o todos los que tienen alarma de humo si no se elige ninguno."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Detector",
+            "fr": "Détecteur",
+            "de": "Melder",
+            "es": "Detector"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "hushed_count",
+          "type": "number",
+          "label": {
+            "en": "Detectors hushed",
+            "fr": "Détecteurs mis en sourdine",
+            "de": "Stummgeschaltete Melder",
+            "es": "Detectores silenciados"
+          }
+        }
+      ]
+    },
+    {
+      "key": "identify_detector",
+      "label": {
+        "en": "Identify a Kidde detector",
+        "fr": "Identifier un détecteur Kidde",
+        "de": "Kidde-Melder identifizieren",
+        "es": "Identificar un detector Kidde"
+      },
+      "description": {
+        "en": "Make a detector beep to find it, or stop it.",
+        "fr": "Fait biper un détecteur pour le retrouver, ou l'arrête.",
+        "de": "Lässt einen Melder piepen, um ihn zu finden, oder stoppt ihn.",
+        "es": "Hace pitar un detector para encontrarlo, o lo detiene."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Detector",
+            "fr": "Détecteur",
+            "de": "Melder",
+            "es": "Detector"
+          },
+          "required": true
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "default": "start",
+          "options": [
+            {
+              "value": "start",
+              "label": {
+                "en": "Start beeping",
+                "fr": "Démarrer le bip",
+                "de": "Piepen starten",
+                "es": "Iniciar pitido"
+              }
+            },
+            {
+              "value": "stop",
+              "label": {
+                "en": "Stop beeping",
+                "fr": "Arrêter le bip",
+                "de": "Piepen stoppen",
+                "es": "Detener pitido"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_detectors",
+      "label": {
+        "en": "Refresh Kidde detectors",
+        "fr": "Actualiser les détecteurs Kidde",
+        "de": "Kidde-Melder aktualisieren",
+        "es": "Actualizar detectores Kidde"
+      },
+      "description": {
+        "en": "Read the Kidde cloud now and count alarms, offline detectors and low batteries.",
+        "fr": "Lit le cloud Kidde et compte les alarmes, détecteurs hors ligne et piles faibles.",
+        "de": "Liest die Kidde-Cloud und zählt Alarme, Offline-Melder und schwache Batterien.",
+        "es": "Lee la nube de Kidde y cuenta alarmas, detectores sin conexión y baterías bajas."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "detector_count",
+          "type": "number",
+          "label": {
+            "en": "Detectors",
+            "fr": "Détecteurs",
+            "de": "Melder",
+            "es": "Detectores"
+          }
+        },
+        {
+          "key": "alarm_count",
+          "type": "number",
+          "label": {
+            "en": "Detectors in alarm",
+            "fr": "Détecteurs en alarme",
+            "de": "Melder im Alarm",
+            "es": "Detectores en alarma"
+          }
+        },
+        {
+          "key": "offline_count",
+          "type": "number",
+          "label": {
+            "en": "Offline detectors",
+            "fr": "Détecteurs hors ligne",
+            "de": "Offline-Melder",
+            "es": "Detectores sin conexión"
+          }
+        },
+        {
+          "key": "low_battery_count",
+          "type": "number",
+          "label": {
+            "en": "Low batteries",
+            "fr": "Piles faibles",
+            "de": "Schwache Batterien",
+            "es": "Baterías bajas"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "detectors_overview",
+      "label": {
+        "en": "Kidde detectors",
+        "fr": "Détecteurs Kidde",
+        "de": "Kidde-Melder",
+        "es": "Detectores Kidde"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Alarms, low batteries and offline detectors, with refresh and hush buttons.",
+        "fr": "Alarmes, piles faibles et détecteurs hors ligne, avec boutons actualiser et faire taire.",
+        "de": "Alarme, schwache Batterien und Offline-Melder, mit Aktualisieren- und Stumm-Tasten.",
+        "es": "Alarmas, baterías bajas y detectores sin conexión, con botones actualizar y silenciar."
+      },
+      "icon": "bell",
+      "action_timeout_seconds": 60
     }
   ]
 }

@@ -31,16 +31,20 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          entry point: creates the SDK client, registerHandlers(), connect()
+src/app.js                        SDK wiring: every handler registered before connect()
+src/kidde.js                      Kidde HomeSafe cloud client (login, locations, devices, commands)
+src/hub.js                        refresh loop, states, transports, scene events, commands
+src/devices/index.js              registry of the device blueprints
+src/devices/detector.js           Kidde detector -> Gladys device, states, alarms, faults
+src/actions.js                    manifest `actions` handlers (Configuration screen buttons)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/i18n.js                       user-facing texts (en, fr, de, es)
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/en.md, fr.md, de.md, es.md   user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys and an in-memory Kidde cloud
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 

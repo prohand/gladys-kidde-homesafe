@@ -1,77 +1,117 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateWidgetContent } from '@gladysassistant/integration-sdk';
+import { validateWidgetContent, WIDGET_COLORS } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { registerHandlers } from '../src/app.js';
+import { KiddeClient } from '../src/kidde.js';
+import { OVERVIEW_WIDGET, WIDGET_ACTIONS, buildOverviewContent } from '../src/widgets.js';
+import { CONFIG, HOME, createFakeCloud, smokeDetector, waterDetector } from './fixtures.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+async function setup(t, devices, config = CONFIG) {
+  const cloud = createFakeCloud({ devices });
+  const gladys = createFakeGladys({ config });
+  const hub = registerHandlers(gladys, {
+    createClient: (cfg) =>
+      new KiddeClient({ email: cfg.email, password: cfg.password, fetch: cloud.fetch }),
+  });
+  await gladys.connect();
+  t.after(() => gladys.disconnect());
+  return { cloud, gladys, hub };
+}
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+const contentOf = async (gladys, language = 'en') => {
+  const ack = await gladys.fake.widgetGet(OVERVIEW_WIDGET, { language });
+  assert.equal(ack.success, true);
+  return ack.data.content;
+};
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
-});
-
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
-});
-
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+test('the overview is rendered exactly as sent, all clear', async (t) => {
+  const { gladys } = await setup(t, [smokeDetector(), waterDetector()]);
+  const content = await contentOf(gladys);
+  assert.deepEqual(validateWidgetContent(content), []);
+  const status = content.components.find((component) => component.type === 'status');
+  assert.deepEqual(
+    status.items.map((item) => item.color),
+    [WIDGET_COLORS.SUCCESS, WIDGET_COLORS.SUCCESS],
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
+  assert.ok(!content.components.some((c) => c.action?.key === WIDGET_ACTIONS.HUSH));
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
+test('an alarm comes first, in red, with a hush button', async (t) => {
+  const { gladys } = await setup(t, [
+    waterDetector({ low_battery_alarm: true }),
+    smokeDetector({ smoke_alarm: true }),
+    smokeDetector({ id: 5010, label: 'Garage', offline: true }),
+  ]);
+  const content = await contentOf(gladys);
+  assert.deepEqual(validateWidgetContent(content), []);
+  const status = content.components.find((component) => component.type === 'status');
+  assert.equal(status.items[0].label, 'Hallway');
+  assert.equal(status.items[0].color, WIDGET_COLORS.DANGER);
+  assert.equal(status.items[0].value.fr, 'Fumée !');
+  assert.ok(status.items.some((item) => item.color === WIDGET_COLORS.WARNING));
+  assert.ok(status.items.some((item) => item.color === WIDGET_COLORS.NEUTRAL));
+  const hush = content.components.find((c) => c.action?.key === WIDGET_ACTIONS.HUSH);
+  assert.equal(hush.action.confirm, true);
+  assert.equal(content.ttl_seconds, 15);
 });
 
-test('an unknown widget action fails, so the user sees the error', async () => {
-  await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
-  );
+test('the hush button hushes the sounding detectors', async (t) => {
+  const { cloud, gladys } = await setup(t, [smokeDetector({ smoke_alarm: true })]);
+  const ack = await gladys.fake.widgetAction(OVERVIEW_WIDGET, WIDGET_ACTIONS.HUSH);
+  assert.equal(ack.success, true);
+  assert.equal(ack.data.message.en, '1 detector(s) hushed');
+  assert.equal(cloud.calls.at(-1).path, `location/${HOME.id}/device/5001/hush`);
 });
 
-test('refreshWidgets nudges every widget', () => {
-  const fresh = createFakeGladys();
-  refreshWidgets(fresh);
-  assert.deepEqual(fresh.fake.widgetRefreshes, Object.keys(WIDGETS));
+test('the refresh button reads the cloud again', async (t) => {
+  const { cloud, gladys } = await setup(t, [smokeDetector()]);
+  const before = cloud.calls.length;
+  const ack = await gladys.fake.widgetAction(OVERVIEW_WIDGET, WIDGET_ACTIONS.REFRESH);
+  assert.equal(ack.success, true);
+  assert.ok(cloud.calls.length > before);
+});
+
+test('a change of a detector nudges the open dashboards', async (t) => {
+  const { cloud, gladys, hub } = await setup(t, [smokeDetector()]);
+  const nudges = gladys.fake.widgetRefreshes.length;
+  await hub.refresh();
+  assert.equal(gladys.fake.widgetRefreshes.length, nudges, 'nothing changed, no nudge');
+  cloud.devices = [smokeDetector({ co_alarm: true })];
+  await hub.refresh();
+  assert.equal(gladys.fake.widgetRefreshes.at(-1), OVERVIEW_WIDGET);
+});
+
+test('without an account or a detector, the widget says what to do', async (t) => {
+  const { gladys } = await setup(t, [smokeDetector()], {});
+  const content = await contentOf(gladys);
+  assert.deepEqual(validateWidgetContent(content), []);
+  assert.equal(content.components.length, 1);
+
+  const empty = buildOverviewContent({ detector_count: 0, items: [] });
+  assert.deepEqual(validateWidgetContent(empty), []);
+  assert.equal(empty.components[0].type, 'text');
+});
+
+test('more than 10 detectors stay within the status budget', () => {
+  const items = Array.from({ length: 14 }, (_, i) => ({
+    name: `Detector ${i}`,
+    alarms: [],
+    faults: [],
+    offline: false,
+  }));
+  const content = buildOverviewContent({
+    items,
+    detector_count: 14,
+    alarm_count: 0,
+    low_battery_count: 0,
+    offline_count: 0,
+  });
+  assert.deepEqual(validateWidgetContent(content), []);
+});
+
+test('an unknown widget action fails', async (t) => {
+  const { gladys } = await setup(t, [smokeDetector()]);
+  const ack = await gladys.fake.widgetAction(OVERVIEW_WIDGET, 'explode');
+  assert.equal(ack.success, false);
 });

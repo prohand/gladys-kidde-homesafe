@@ -1,12 +1,14 @@
 # Kidde HomeSafe
 
-Kidde HomeSafe connected smoke and CO detectors: alarms, battery, tests
+Kidde HomeSafe connected smoke and CO detectors in Gladys: alarms, battery, end of life, self-tests, hush and identify — plus scene triggers, scene actions and a dashboard widget.
 
-_Intégration Kidde HomeSafe pour Gladys Assistant._
+_Détecteurs de fumée et de CO connectés Kidde HomeSafe dans Gladys : alarmes, piles, tests._
+
+The detectors are read from the Kidde HomeSafe cloud (the detectors have no local API), the same way as the Home Assistant integration [Kidde-HomeSafe](https://github.com/snell-evan-itt/Kidde-HomeSafe). Kidde HomeSafe is sold in the United States and Canada.
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
-> Status: in development. Follow the progress in the [issues](https://github.com/prohand/gladys-kidde-homesafe/issues).
+> Status: first version. Follow the progress in the [issues](https://github.com/prohand/gladys-kidde-homesafe/issues).
 
 ## Install
 
