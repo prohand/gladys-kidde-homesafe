@@ -82,8 +82,11 @@ export function registerHandlers(gladys, options = {}) {
     hub.start();
   });
 
-  gladys.on('connected', async () => {
-    hub.configure(normalizeConfig(await gladys.getConfig()));
+  // Nobody awaits this listener: an error escaping it would stop the container.
+  // When Gladys refuses the read, the SDK still holds the configuration it read
+  // just before emitting 'connected'.
+  const onConnected = async () => {
+    hub.configure(normalizeConfig(await gladys.getConfig().catch(() => gladys.config)));
     // The nudges and badges sent while disconnected were lost: send again.
     hub.signatures.transports = null;
     hub.signatures.widget = null;
@@ -91,7 +94,10 @@ export function registerHandlers(gladys, options = {}) {
       logger.warn(`First reading of the Kidde account failed: ${err.message}`);
     });
     hub.start();
-  });
+  };
+  gladys.on('connected', () =>
+    onConnected().catch((err) => logger.error(`Start failed: ${err.message}`)),
+  );
 
   gladys.on('disconnected', () => hub.stop());
 
